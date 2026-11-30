@@ -2328,25 +2328,51 @@
 
     /* Scroll to the top of the paper list. Does nothing if the top of the list is already visible */
     function scrollToListTop() {
-        const listPanel = panel.closest(".paper-list-panel") || panel;
-        const header = document.querySelector(".site-header");
-        const headerH = header ? header.getBoundingClientRect().height : 0;
-        const gap = 16; // breathing room under the header
-        const top = listPanel.getBoundingClientRect().top;
+    if (window.scrollY <= 0) return;
 
-        if (top < headerH + gap) {
-            window.scrollTo({
-                top: window.scrollY + top - headerH - gap,
-                behavior: "instant"
-            });
-        }
+    const startY = window.scrollY;
+    const targetY = 0;
+    const DURATION = 900;
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        window.scrollTo({ top: targetY, behavior: "instant" });
+        return;
     }
+
+    const ease = t => 1 - Math.pow(1 - t, 3);
+    let startTime = null;
+    let cancelled = false;
+    const cancel = () => { cancelled = true; };
+    ["wheel", "touchstart", "keydown"].forEach(type =>
+        window.addEventListener(type, cancel, { once: true, passive: true })
+    );
+
+    function step(now) {
+        if (cancelled) return;
+        if (startTime === null) startTime = now;
+        const t = Math.min((now - startTime) / DURATION, 1);
+        window.scrollTo({ top: startY + (targetY - startY) * ease(t), behavior: "instant" });
+        if (t < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+}
 
     menu.addEventListener("click", function (e) {
         const btn = e.target.closest(".area-btn");
         if (!btn) return;
         renderArea(btn.dataset.area, { push: true });
         scrollToListTop();
+
+        /* Arriving from another page with #area in the URL (e.g. the homepage cards): jump to the top of that area's list. */
+        if (location.hash && AREAS[location.hash.slice(1)]) {
+            let userMoved = false;
+            ["wheel", "touchstart", "keydown"].forEach(type =>
+                window.addEventListener(type, () => { userMoved = true; }, { once: true, passive: true })
+            );
+            const jump = () => { if (!userMoved) scrollToListTop({ force: true, instant: true }); };
+            jump();
+            window.addEventListener("load", jump);
+        }
     });
 
     window.addEventListener("popstate", function () {

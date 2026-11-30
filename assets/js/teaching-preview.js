@@ -7,7 +7,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (!teachingList) return;
 
     // Number of courses to display on the homepage.
-    const MAX_COURSES = 4;
+    const MAX_COURSES = 3;
 
     try {
 
@@ -34,7 +34,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         // 3. Find all course cards.
         const courseRows = teachingDocument.querySelectorAll(".course-list > .course-card");
 
-        // 4. Select the first three courses.
+        // 4. Select the first MAX_COURSES.
         const selectedCourses = Array.from(courseRows).slice(0, MAX_COURSES);
 
         // Clear the loading message.

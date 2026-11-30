@@ -2313,7 +2313,7 @@
             if (p.links && p.links.length) {
                 html += '<p class="paper-links">';
                 p.links.forEach(function (l, i) {
-                    html += '<a href="' + l.url + '" target="_blank" rel="noopener">' + l.label + '</a>';
+                    html += '<a href="' + l.url + '" target="_self" rel="noopener">' + l.label + '</a>';
                     if (i < p.links.length - 1) html += ' · ';
                 });
                 html += '</p>';
@@ -2326,9 +2326,27 @@
 
     renderArea(readAreaFromHash(), { push: false });
 
+    /* Scroll to the top of the paper list. Does nothing if the top of the list is already visible */
+    function scrollToListTop() {
+        const listPanel = panel.closest(".paper-list-panel") || panel;
+        const header = document.querySelector(".site-header");
+        const headerH = header ? header.getBoundingClientRect().height : 0;
+        const gap = 16; // breathing room under the header
+        const top = listPanel.getBoundingClientRect().top;
+
+        if (top < headerH + gap) {
+            window.scrollTo({
+                top: window.scrollY + top - headerH - gap,
+                behavior: "instant"
+            });
+        }
+    }
+
     menu.addEventListener("click", function (e) {
         const btn = e.target.closest(".area-btn");
-        if (btn) renderArea(btn.dataset.area, { push: true });
+        if (!btn) return;
+        renderArea(btn.dataset.area, { push: true });
+        scrollToListTop();
     });
 
     window.addEventListener("popstate", function () {

@@ -2212,6 +2212,17 @@ footer li a:hover {
     gap: 0.625rem;
 }
 
+.site-credit,
+.site-credit a {
+    font-size: 0.8rem;
+    color: rgba(236, 236, 236, 0.65);
+}
+
+.site-credit a:hover {
+    color: rgb(236, 236, 236);
+    text-decoration: underline;
+}
+
 @media (max-width: 760px) {
     .foot-grid {
         grid-template-columns: 1fr 1fr;
